@@ -13,14 +13,14 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.subsytems.Hinge;
+import frc.robot.subsytems.Arm;
 import frc.robot.subsytems.swerve.CommandSwerveDrivetrain;
 import frc.robot.redrocklib.logging.SmartDashboardNumber;
 import frc.robot.subsytems.Autos;
 import frc.robot.subsytems.EndEffector;
 
 public class RobotContainer {
-  private static Hinge wrist = Hinge.getInstance();
+  private static Arm wrist = Arm.getInstance();
   private static EndEffector endEffector = EndEffector.getInstance();
   private static Autos autonomous = Autos.getInstance();
   private static CommandSwerveDrivetrain csd = CommandSwerveDrivetrain.getInstance();

@@ -4,7 +4,6 @@ import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
-import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -17,33 +16,33 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.redrocklib.logging.SmartDashboardNumber;
 import frc.robot.redrocklib.wrappers.RedRockTalon;
 
-public class Hinge extends SubsystemBase {
+public class Arm extends SubsystemBase {
 
-    private static Hinge instance = null;
+    private static Arm instance = null;
     
-    private final RedRockTalon hingeMain = new RedRockTalon(0, "Hinge/Hinge Motor Main");//TODO
-    // private final RedRockTalon hingeFollow = new RedRockTalon(0, "Hinge/Hinge Motor Follow");
+    private final RedRockTalon armLeft = new RedRockTalon(22, "Arm/Arm Motor Left");//TODO
+    private final RedRockTalon armRight = new RedRockTalon(0, "Arm/Arm Motor Right (follow)");
 
     private SmartDashboardNumber currentThreshold = new SmartDashboardNumber("End Effector/Current Threshold", 50);
-    private SmartDashboardNumber normalSpeed = new SmartDashboardNumber("Hinge/Reset/Normal Speed", -0.1);
+    private SmartDashboardNumber normalSpeed = new SmartDashboardNumber("Arm/Reset/Normal Speed", -0.1);
 
     @SuppressWarnings(value = { "unused" })
-    private SmartDashboardNumber stowAngle = new SmartDashboardNumber("Hinge/Angles/Stow Angle", 0);
+    private SmartDashboardNumber stowAngle = new SmartDashboardNumber("Arm/Angles/Stow Angle", 0);
 
-    private SmartDashboardNumber intakeShellAngle = new SmartDashboardNumber("Hinge/Angles/Intake Angles/ Shell Angle", 10);
-    private SmartDashboardNumber intakeCellAngle = new SmartDashboardNumber("Hinge/Angles/Intake Angles/ Cell Angle", 20);
+    private SmartDashboardNumber intakeShellAngle = new SmartDashboardNumber("Arm/Angles/Intake Angles/ Shell Angle", 10);
+    private SmartDashboardNumber intakeCellAngle = new SmartDashboardNumber("Arm/Angles/Intake Angles/ Cell Angle", 20);
 
-    private SmartDashboardNumber outakeNestedAngle = new SmartDashboardNumber("Hinge/Angles/Outake Angles/ Nested Angle", 30);
-    private SmartDashboardNumber outakeDockAngle = new SmartDashboardNumber("Hinge/Angles/Outake Angles/ Dock Angle", 40);
-    private SmartDashboardNumber outakeL1Angle = new SmartDashboardNumber("Hinge/Angles/Outake Angles/ L1 Angle", 50);
-    private SmartDashboardNumber outakeL2Angle = new SmartDashboardNumber("Hinge/Angles/Outake Angles/ L2 Angle", 60);
-    private SmartDashboardNumber outakeL3Angle = new SmartDashboardNumber("Hinge/Angles/Outake Angles/ L3 Angle", 70);
-    private SmartDashboardNumber outakeSecondaryL3Angle = new SmartDashboardNumber("Hinge/Angles/Outake Angles/ Special L3 Angle", 80);
+    private SmartDashboardNumber outakeNestedAngle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ Nested Angle", 30);
+    private SmartDashboardNumber outakeDockAngle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ Dock Angle", 40);
+    private SmartDashboardNumber outakeL1Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L1 Angle", 50);
+    private SmartDashboardNumber outakeL2Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L2 Angle", 60);
+    private SmartDashboardNumber outakeL3Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L3 Angle", 70);
+    private SmartDashboardNumber outakeSecondaryL3Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ Special L3 Angle", 80);
     
-    private Hinge() {
+    private Arm() {
         super();
 
-        this.hingeMain.withMotorOutputConfigs(
+        this.armLeft.withMotorOutputConfigs(
         new MotorOutputConfigs()
                 .withInverted(InvertedValue.Clockwise_Positive)
                 .withPeakForwardDutyCycle(1d)
@@ -70,23 +69,23 @@ public class Hinge extends SubsystemBase {
                         .withStatorCurrentLimit(60)
                         .withStatorCurrentLimitEnable(true))
         .withTuningEnabled(false)
-        .withFollowerMotor(new TalonFX(0), MotorAlignmentValue.Opposed); //TODO
+        .withFollowerMotor(armRight.motor, MotorAlignmentValue.Opposed); //TODO
     }
 
     private void setPosition(double position) {
-        hingeMain.setMotionMagicPosition(position);
+        armLeft.setMotionMagicPosition(position);
     }
 
     private void setNormalSpeed() {
-        hingeMain.setMotionMagicVelocity(normalSpeed.getNumber());
+        armLeft.setMotionMagicVelocity(normalSpeed.getNumber());
     }
 
     private void stopMotors() {
-        hingeMain.setMotionMagicVelocity(0);
+        armLeft.setMotionMagicVelocity(0);
     }
 
     private void resetKnownPos() {
-        hingeMain.resetMotor();
+        armLeft.resetMotor();
     }
 
     //#region  ----Commands as FAT as Your MOM----
@@ -131,7 +130,7 @@ public class Hinge extends SubsystemBase {
                     resetKnownPos();
                 }, 
                 () -> {
-                        return hingeMain.motor.getSupplyCurrent().getValueAsDouble() > currentThreshold.getNumber();
+                        return armLeft.motor.getSupplyCurrent().getValueAsDouble() > currentThreshold.getNumber();
                 },
                 this
         );
@@ -142,9 +141,9 @@ public class Hinge extends SubsystemBase {
     }
     //#endregion
 
-    public static Hinge getInstance() {
+    public static Arm getInstance() {
         if (instance == null) {
-            instance = new Hinge();
+            instance = new Arm();
             return instance;
         } else {
             return instance;
@@ -153,6 +152,6 @@ public class Hinge extends SubsystemBase {
 
     @Override
     public void periodic() {
-        hingeMain.update();
+        armLeft.update();
     }
 }

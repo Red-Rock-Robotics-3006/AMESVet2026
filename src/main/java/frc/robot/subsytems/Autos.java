@@ -7,7 +7,7 @@ import frc.robot.subsytems.swerve.CommandSwerveDrivetrain;
 @SuppressWarnings("unused")
 public class Autos {
     private static Autos instance = null;
-    private Hinge wrist = Hinge.getInstance();
+    private Arm wrist = Arm.getInstance();
     private EndEffector endEffector = EndEffector.getInstance();
     private CommandSwerveDrivetrain csd = CommandSwerveDrivetrain.getInstance();
 

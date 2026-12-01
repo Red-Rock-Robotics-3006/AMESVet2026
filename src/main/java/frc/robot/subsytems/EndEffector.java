@@ -5,7 +5,6 @@ import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.CoastOut;
-import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -21,8 +20,8 @@ import frc.robot.redrocklib.wrappers.RedRockTalon;
 public class EndEffector extends SubsystemBase {
     private static EndEffector instance = null;
 
-    private RedRockTalon motorTop = new RedRockTalon(0); //TODO
-    // private RedRockTalon motorBottom = new RedRockTalon(0);
+    private RedRockTalon motorRight = new RedRockTalon(12, "End Effector/End Effector Right Motor"); //TODO
+    private RedRockTalon motorLeft = new RedRockTalon(53, "End Effector/End Effector Left Motor");
 
     private SmartDashboardNumber intakeNormalSpeed = new SmartDashboardNumber("End Effector/Normal Intake Speed", -0.1);
     private SmartDashboardNumber outakeL1Speed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 5);
@@ -34,7 +33,7 @@ public class EndEffector extends SubsystemBase {
     EndEffector() {
         super();
 
-        this.motorTop.withMotorOutputConfigs(
+        this.motorRight.withMotorOutputConfigs(
         new MotorOutputConfigs()
                 .withInverted(InvertedValue.Clockwise_Positive)
                 .withPeakForwardDutyCycle(1d)
@@ -61,27 +60,27 @@ public class EndEffector extends SubsystemBase {
                         .withStatorCurrentLimit(60)
                         .withStatorCurrentLimitEnable(true))
         .withTuningEnabled(false)
-        .withFollowerMotor(new TalonFX(0), MotorAlignmentValue.Opposed); //TODO
+        .withFollowerMotor(motorLeft.motor, MotorAlignmentValue.Opposed); //TODO
     }
 
     private void setIntakeNormal() {
-        motorTop.setMotionMagicVelocity(intakeNormalSpeed.getNumber());
+        motorRight.setMotionMagicVelocity(intakeNormalSpeed.getNumber());
     }
 
     private void stopMotors() {
-        motorTop.motor.setControl(new CoastOut());
+        motorRight.motor.setControl(new CoastOut());
     }
 
     private void setL1Outake() {
-        motorTop.setMotionMagicVelocity(outakeL1Speed.getNumber());
+        motorRight.setMotionMagicVelocity(outakeL1Speed.getNumber());
     }
 
     private void setL2Outake() {
-        motorTop.setMotionMagicVelocity(outakeL2Speed.getNumber());
+        motorRight.setMotionMagicVelocity(outakeL2Speed.getNumber());
     }
 
     private void setL3Outake() {
-        motorTop.setMotionMagicVelocity(outakeL3Speed.getNumber());
+        motorRight.setMotionMagicVelocity(outakeL3Speed.getNumber());
     }
 
     //#region Commands
@@ -91,7 +90,7 @@ public class EndEffector extends SubsystemBase {
                 () -> {}, 
                 (interrupted) -> stopMotors(), 
                 () -> {
-                        return motorTop.motor.getSupplyCurrent().getValueAsDouble() > currentThreshold.getNumber();
+                        return motorRight.motor.getSupplyCurrent().getValueAsDouble() > currentThreshold.getNumber();
                 },
                 this
         );
@@ -125,6 +124,6 @@ public class EndEffector extends SubsystemBase {
 
     @Override
     public void periodic() {
-        motorTop.update();
+        motorRight.update();
     }
 }
