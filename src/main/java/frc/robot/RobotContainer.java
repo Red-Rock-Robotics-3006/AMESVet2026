@@ -63,6 +63,7 @@ public class RobotContainer {
   private CommandXboxController wristStick = new CommandXboxController(0);
 
   public RobotContainer() {
+    currentWristState = WristState.STOW;
     configureAutoChooser();
     configureBindings();
   }

@@ -21,7 +21,7 @@ public class Arm extends SubsystemBase {
     private static Arm instance = null;
     
     private final RedRockTalon armLeft = new RedRockTalon(22, "Arm/Arm Motor Left");//TODO
-    private final RedRockTalon armRight = new RedRockTalon(0, "Arm/Arm Motor Right (follow)");
+    private final RedRockTalon armRight = new RedRockTalon(41, "Arm/Arm Motor Right (follow)");
 
     private SmartDashboardNumber currentThreshold = new SmartDashboardNumber("End Effector/Current Threshold", 50);
     private SmartDashboardNumber normalSpeed = new SmartDashboardNumber("Arm/Reset/Normal Speed", -0.1);
@@ -34,9 +34,9 @@ public class Arm extends SubsystemBase {
 
     private SmartDashboardNumber outakeNestedAngle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ Nested Angle", 30);
     private SmartDashboardNumber outakeDockAngle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ Dock Angle", 40);
-    private SmartDashboardNumber outakeL1Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L1 Angle", 50);
-    private SmartDashboardNumber outakeL2Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L2 Angle", 60);
-    private SmartDashboardNumber outakeL3Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L3 Angle", 70);
+    private SmartDashboardNumber outakeL1Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L1 Angle", -0.206055);
+    private SmartDashboardNumber outakeL2Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L2 Angle", -0.995117);
+    private SmartDashboardNumber outakeL3Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ L3 Angle", -2.674072);
     private SmartDashboardNumber outakeSecondaryL3Angle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ Special L3 Angle", 80);
     
     private Arm() {

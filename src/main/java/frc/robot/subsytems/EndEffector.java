@@ -20,8 +20,8 @@ import frc.robot.redrocklib.wrappers.RedRockTalon;
 public class EndEffector extends SubsystemBase {
     private static EndEffector instance = null;
 
-    private RedRockTalon motorRight = new RedRockTalon(12, "End Effector/End Effector Right Motor"); //TODO
-    private RedRockTalon motorLeft = new RedRockTalon(53, "End Effector/End Effector Left Motor");
+    private RedRockTalon motorRight = new RedRockTalon(53, "End Effector/End Effector Right Motor"); //TODO
+    private RedRockTalon motorLeft = new RedRockTalon(12, "End Effector/End Effector Left Motor");
 
     private SmartDashboardNumber intakeNormalSpeed = new SmartDashboardNumber("End Effector/Normal Intake Speed", -0.1);
     private SmartDashboardNumber outakeL1Speed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 5);
