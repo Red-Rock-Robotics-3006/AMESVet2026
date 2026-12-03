@@ -1,10 +1,113 @@
 package frc.robot.subsystems;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-// 
 public class HingeMech extends SubSystemBase{
-    private SmartDashboardNumber hingeKp = new SmartDashboardNumber("hinge/hingeKp", 0);
-    private SmartDashboardNumber hingeKi = new SmartDashboardNumber("hinge/hingKp", 0);
-    private SmartDashboardNumber hingeKd = new SmartDashboardNumber("hinge/hingKd", 0);
-    
+
+    private SmartDashboardNumber intakeShellAngle = new SmartDashboardNumber("Angle Intake Angle", 0);
+    private SmartDashboardNumber intakeCellAngle = new SmartDashboardNumber("Angle Intake Cell", 0);
+    private SmartDashboardNumber outtakeShellAngle = new SmartDashboardNumber("Angle Outtake Shell", 0);
+    private SmartDashboardNumber outtakeShelf = new SmartDashboardNumber("Angle Outtake Group", 0);
+    private SmartDashboardNumber p1 = new SmartDashboardNumber("Angle for P1", 0);
+    private SmartDashboardNumber p2 = new SmartDashboardNumber("Angle for P2", 0);
+    private SmartDashboardNumber p2 = new SmartDashboardNumber("Angle for P3", 0);
+    private SmartDashboardNumber mergedShell = new SmartDashboardNUmber("Outtake Merged ", 0);
+
+
+    private final RedRockTalon hinge = new RedRockTalon(0, "endEffector");
+    private final RedRockTalon hingeRev = new RedRockTalon(1, "followingMotor");
+
+    this.hinge.withMotorOutputConfigs(
+        new MotorOutputConfigs()
+        .withInverted(InvertedValue.CounterClockwise_Positive)
+        .withPeakForwardDutyCycle(1d)
+        .withPeakReverseDutyCycle(-1d)
+        .withNeutralMode(NeutralModeValue.Brake)
+    )
+    .withSlot0Configs(
+        new Slot0Configs()
+        .withKA(0) //TODO
+        .withKS(0) //TODO
+        .withKV(0) //TODO
+        .withKP(0) //TODO
+        .withKI(0) //TODO
+        .withKD(0) //TODO
+    )
+    .withMotionMagicConfigs(
+        new MotionMagicConfigs()
+        .withMotionMagicAcceleration(850)
+        .withMotionMagicCruiseVelocity(150)
+        .withMotionMagicJerk(10000000)
+    )
+    .withSpikeThreshold(17)
+    .withCurrentLimitConfigs(
+        new CurrentLimitsConfigs()
+        .withSupplyCurrentLimit(45)
+        .withSupplyCurrentLimitEnable(true)
+        .withStatorCurrentLimit(60)
+        .withStatorCurrentLimitEnable(true)
+    ).withTuningEnabled(true);
+
+    this.hingeRev.withMotorOutputConfigs(
+        new MotorOutputConfigs()
+        .withInverted(InvertedValue.CounterClockwise_Positive)
+        .withPeakForwardDutyCycle(1d)
+        .withPeakReverseDutyCycle(-1d)
+        .withNeutralMode(NeutralModeValue.Brake)
+    )
+    .withSlot0Configs(
+        new Slot0Configs()
+        .withKA(0) //TODO
+        .withKS(0) //TODO
+        .withKV(0) //TODO
+        .withKP(0) //TODO
+        .withKI(0) //TODO
+        .withKD(0) //TODOs
+    )
+    .withMotionMagicConfigs(
+        new MotionMagicConfigs()
+        .withMotionMagicAcceleration(850)
+        .withMotionMagicCruiseVelocity(150)
+        .withMotionMagicJerk(10000000)
+    )
+    .withSpikeThreshold(17)
+    .withCurrentLimitConfigs(
+        new CurrentLimitsConfigs()
+        .withSupplyCurrentLimit(45)
+        .withSupplyCurrentLimitEnable(true)
+        .withStatorCurrentLimit(60)
+        .withStatorCurrentLimitEnable(true)
+    ).withTuningEnabled(true);
+
+    public Command posIntakeShell(){
+        // set position for the intake cell
+        return Commands.runOnce(() -> setPosition(intakeShellAngle.getNumber()), this);
+    }
+    public Command posIntakeCell(){
+        // set position for the intake of shell
+        return Commands.runOnce(() -> setPosition(intakeCellAngle.getnumber()), this);
+    }
+    public Command outtakeMerged(){
+        // set position for the outtake of both shell&cell
+        return Commands.runOnce(() -> setPosition(mergedShell.getnumber()), this);
+    }
+    public Command outtakeShelf(){
+        return Commands.runOnce(() -> setPosition(outtakeShelf.getnumber()), this)
+    }
+    public Command outShellP1(){
+        // P1
+        return Commands.runOnce(() -> setPosition(p1.getnumber()), this)
+    }
+    public Command outShellP2(){
+        // P2
+        return Commands.runOnce(() -> setPosition(p2.getnumber()), this)
+    }
+    public Command outShellP3(){
+        // P3
+        return Commands.runOnce(() -> setPosition(p3.getnumber()), this)
+    }
+
 }
+
+//private SmartDashboardNumber hingeKp = new SmartDashboardNumber("hinge/hingeKp", 0);
+//private SmartDashboardNumber hingeKi = new SmartDashboardNumber("hinge/hingKp", 0);
+//private SmartDashboardNumber hingeKd = new SmartDashboardNumber("hinge/hingKd", 0);
