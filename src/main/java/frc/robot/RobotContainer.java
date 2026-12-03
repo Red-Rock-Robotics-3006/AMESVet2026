@@ -107,6 +107,14 @@ public class RobotContainer {
     csd.setDefaultCommand(csd.applyRequest(() -> csdRequest.withVelocityX(-driveStick.getLeftY()*maxTranslationProportion.getNumber())
     													   .withVelocityY(-driveStick.getLeftX()*maxTranslationProportion.getNumber())
 														   .withRotationalRate(-driveStick.getRightX()*maxRotationProportion.getNumber())));
+
+    driveStick.leftBumper()
+    .onTrue(wrist.outakeNestedAngleCommand())
+    .onFalse(wrist.stopMotorsCommand());
+
+    driveStick.rightBumper()
+    .onTrue(wrist.outakeStopCommand())
+    .onFalse(wrist.stopMotorsCommand());
   }
 
   public Command getAutonomousCommand() {

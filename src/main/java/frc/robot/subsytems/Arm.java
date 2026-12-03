@@ -1,9 +1,15 @@
 package frc.robot.subsytems;
 
+import java.util.Set;
+
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
+import com.ctre.phoenix6.controls.DutyCycleOut;
+import com.ctre.phoenix6.controls.NeutralOut;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -25,9 +31,13 @@ public class Arm extends SubsystemBase {
 
     private SmartDashboardNumber currentThreshold = new SmartDashboardNumber("End Effector/Current Threshold", 50);
     private SmartDashboardNumber normalSpeed = new SmartDashboardNumber("Arm/Reset/Normal Speed", -0.1);
+    private SmartDashboardNumber stoperSpeed = new SmartDashboardNumber("Arm/Angles/Stoper Speed", 0.07);
 
     @SuppressWarnings(value = { "unused" })
     private SmartDashboardNumber stowAngle = new SmartDashboardNumber("Arm/Angles/Stow Angle", 0);
+
+    private SmartDashboardNumber nestedAngleWaitTime = new SmartDashboardNumber("Arm/Angles/Outake Angles/nested wait time", 0.75);
+    private SmartDashboardNumber nestedAngleSpeed = new SmartDashboardNumber("Arm/Angles/Outake Angles/nested speed", 0.1);
 
     private SmartDashboardNumber intakeShellAngle = new SmartDashboardNumber("Arm/Angles/Intake Angles/ Shell Angle", 10);
     private SmartDashboardNumber intakeCellAngle = new SmartDashboardNumber("Arm/Angles/Intake Angles/ Cell Angle", 20);
@@ -44,18 +54,20 @@ public class Arm extends SubsystemBase {
 
         this.armLeft.withMotorOutputConfigs(
         new MotorOutputConfigs()
-                .withInverted(InvertedValue.Clockwise_Positive)
+                .withInverted(InvertedValue.CounterClockwise_Positive)
                 .withPeakForwardDutyCycle(1d)
                 .withPeakReverseDutyCycle(-1d)
-                .withNeutralMode(NeutralModeValue.Coast))
+                .withNeutralMode(NeutralModeValue.Brake))
         .withSlot0Configs(
                 new Slot0Configs()
                         .withKA(0)
                         .withKS(0)
                         .withKV(0)
-                        .withKP(0)
+                        .withKP(1)
                         .withKI(0)
-                        .withKD(0))
+                        .withKD(0)
+                        .withKG(3)
+                        .withGravityType(GravityTypeValue.Arm_Cosine))
         .withMotionMagicConfigs(
                 new MotionMagicConfigs()
                         .withMotionMagicAcceleration(850)
@@ -64,12 +76,42 @@ public class Arm extends SubsystemBase {
         .withSpikeThreshold(17)
         .withCurrentLimitConfigs(
                 new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(45)
+                        .withSupplyCurrentLimit(180)
                         .withSupplyCurrentLimitEnable(true)
-                        .withStatorCurrentLimit(60)
+                        .withStatorCurrentLimit(180)
                         .withStatorCurrentLimitEnable(true))
-        .withTuningEnabled(false)
-        .withFollowerMotor(armRight.motor, MotorAlignmentValue.Opposed); //TODO
+        .withTuningEnabled(false);
+        // .withFollowerMotor(armRight.motor, MotorAlignmentValue.Opposed); //TODO
+
+        this.armRight.withMotorOutputConfigs(
+        new MotorOutputConfigs()
+                .withInverted(InvertedValue.Clockwise_Positive)
+                .withPeakForwardDutyCycle(1d)
+                .withPeakReverseDutyCycle(-1d)
+                .withNeutralMode(NeutralModeValue.Brake))
+        .withSlot0Configs(
+                new Slot0Configs()
+                        .withKA(0)
+                        .withKS(0)
+                        .withKV(0)
+                        .withKP(1)
+                        .withKI(0)
+                        .withKD(0)
+                        .withKG(3)
+                        .withGravityType(GravityTypeValue.Arm_Cosine))
+        .withMotionMagicConfigs(
+                new MotionMagicConfigs()
+                        .withMotionMagicAcceleration(850)
+                        .withMotionMagicCruiseVelocity(150)
+                        .withMotionMagicJerk(10000000))
+        .withSpikeThreshold(17)
+        .withCurrentLimitConfigs(
+                new CurrentLimitsConfigs()
+                        .withSupplyCurrentLimit(180)
+                        .withSupplyCurrentLimitEnable(true)
+                        .withStatorCurrentLimit(180)
+                        .withStatorCurrentLimitEnable(true))
+        .withTuningEnabled(false);
     }
 
     private void setPosition(double position) {
@@ -81,10 +123,10 @@ public class Arm extends SubsystemBase {
     }
 
     private void stopMotors() {
-        armLeft.setMotionMagicVelocity(0);
+        armLeft.motor.setControl(new NeutralOut());
     }
 
-    private void resetKnownPos() {
+    private void resetMotors() {
         armLeft.resetMotor();
     }
 
@@ -105,8 +147,31 @@ public class Arm extends SubsystemBase {
         return Commands.runOnce(() -> setPosition(outakeDockAngle.getNumber()), this);
     }
 
+    // public Command outakeNestedAngleCommand() {
+    //     return Commands.runOnce(() -> setPosition(outakeNestedAngle.getNumber()), this);
+    // }
+    // public Command outakeNestedAngleCommand() {
+    //     return 
+    //     Commands.defer(
+    //         () -> Commands.runOnce(() -> {
+    //         this.armLeft.setMotionMagicPosition(0.723);
+    //         this.armRight.setMotionMagicPosition(0.546);
+    //     }, this), Set.of(this)
+    // );
+    // }
     public Command outakeNestedAngleCommand() {
-        return Commands.runOnce(() -> setPosition(outakeNestedAngle.getNumber()), this);
+        return Commands.deadline(
+            Commands.waitSeconds(nestedAngleWaitTime.getNumber()), 
+            Commands.runOnce(() -> {
+                this.armLeft.motor.setControl(new DutyCycleOut(nestedAngleSpeed.getNumber()));
+                this.armRight.motor.setControl(new DutyCycleOut(nestedAngleSpeed.getNumber()));
+            }, this));
+    }
+    public Command outakeStopCommand() {
+        return Commands.runOnce(() -> {
+            this.armLeft.setMotionMagicVelocity(0);
+            this.armRight.setMotionMagicVelocity(0);
+        }, this);
     }
 
     public Command outakeL1AngleCommand() {
@@ -120,17 +185,21 @@ public class Arm extends SubsystemBase {
     public Command outakeL3AngleCommand() {
         return Commands.runOnce(() -> setPosition(outakeL3Angle.getNumber()), this);
     }
+    
+    public Command stopMotorsCommand() {
+        return Commands.runOnce(() -> stopMotors(), this);
+    }
 
     public Command stowAngleCommand() {
         return new FunctionalCommand(
-                () -> setNormalSpeed(), 
+                () -> this.setNormalSpeed(), 
                 () -> {}, 
                 (interrupted) -> {
-                    stopMotors();
-                    resetKnownPos();
+                    // this.stopMotors();
+                    this.resetMotors();
                 }, 
                 () -> {
-                        return armLeft.motor.getSupplyCurrent().getValueAsDouble() > currentThreshold.getNumber();
+                        return this.armLeft.motor.getSupplyCurrent().getValueAsDouble() > currentThreshold.getNumber();
                 },
                 this
         );
@@ -153,5 +222,6 @@ public class Arm extends SubsystemBase {
     @Override
     public void periodic() {
         armLeft.update();
+        armRight.update();
     }
 }
