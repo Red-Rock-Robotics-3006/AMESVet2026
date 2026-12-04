@@ -63,10 +63,10 @@ public class Arm extends SubsystemBase {
                         .withKA(0)
                         .withKS(0)
                         .withKV(0)
-                        .withKP(1)
+                        .withKP(2)
                         .withKI(0)
                         .withKD(0)
-                        .withKG(3)
+                        .withKG(0)
                         .withGravityType(GravityTypeValue.Arm_Cosine))
         .withMotionMagicConfigs(
                 new MotionMagicConfigs()
@@ -94,10 +94,10 @@ public class Arm extends SubsystemBase {
                         .withKA(0)
                         .withKS(0)
                         .withKV(0)
-                        .withKP(1)
+                        .withKP(2)
                         .withKI(0)
                         .withKD(0)
-                        .withKG(3)
+                        .withKG(0)
                         .withGravityType(GravityTypeValue.Arm_Cosine))
         .withMotionMagicConfigs(
                 new MotionMagicConfigs()
@@ -124,6 +124,7 @@ public class Arm extends SubsystemBase {
 
     private void stopMotors() {
         armLeft.motor.setControl(new NeutralOut());
+        armRight.motor.setControl(new NeutralOut());
     }
 
     private void resetMotors() {
@@ -160,12 +161,22 @@ public class Arm extends SubsystemBase {
     // );
     // }
     public Command outakeNestedAngleCommand() {
-        return Commands.deadline(
-            Commands.waitSeconds(nestedAngleWaitTime.getNumber()), 
-            Commands.runOnce(() -> {
-                this.armLeft.motor.setControl(new DutyCycleOut(nestedAngleSpeed.getNumber()));
-                this.armRight.motor.setControl(new DutyCycleOut(nestedAngleSpeed.getNumber()));
-            }, this));
+        // return Commands.deadline(
+        //     Commands.waitSeconds(nestedAngleWaitTime.getNumber()), 
+        //     Commands.runOnce(() -> {
+        //         this.armLeft.motor.setControl(new DutyCycleOut(nestedAngleSpeed.getNumber()));
+        //         this.armRight.motor.setControl(new DutyCycleOut(nestedAngleSpeed.getNumber()));
+        //     }, this));
+        return Commands.runOnce(() -> {
+            this.armLeft.setMotionMagicPosition(3.031);
+            this.armRight.setMotionMagicPosition(1.229);
+        }, this);
+    }
+    public Command testAngle2Command() {
+        return Commands.runOnce(() -> {
+            this.armLeft.setMotionMagicPosition(0.3786);
+            this.armRight.setMotionMagicPosition(0.0146);
+        }, this);
     }
     public Command outakeStopCommand() {
         return Commands.runOnce(() -> {

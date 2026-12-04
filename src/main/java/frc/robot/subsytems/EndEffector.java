@@ -24,7 +24,7 @@ public class EndEffector extends SubsystemBase {
     private RedRockTalon motorLeft = new RedRockTalon(12, "End Effector/End Effector Left Motor");
 
     private SmartDashboardNumber intakeNormalSpeed = new SmartDashboardNumber("End Effector/Normal Intake Speed", -0.1);
-    private SmartDashboardNumber outakeL1Speed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 5);
+    private SmartDashboardNumber outakeL1Speed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 10);
     private SmartDashboardNumber outakeL2Speed = new SmartDashboardNumber("End Effector/Outake L2 Speed", 5);
     private SmartDashboardNumber outakeL3Speed = new SmartDashboardNumber("End Effector/Outake L3 Speed", 5);
 //TODO add more seperate speeds if needed.

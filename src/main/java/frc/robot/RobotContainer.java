@@ -63,7 +63,7 @@ public class RobotContainer {
   private CommandXboxController wristStick = new CommandXboxController(0);
 
   public RobotContainer() {
-    currentWristState = WristState.STOW;
+    currentWristState = WristState.L1;
     configureAutoChooser();
     configureBindings();
   }
@@ -110,6 +110,10 @@ public class RobotContainer {
 
     driveStick.leftBumper()
     .onTrue(wrist.outakeNestedAngleCommand())
+    .onFalse(wrist.stopMotorsCommand());
+
+    driveStick.povDown()
+    .onTrue(wrist.testAngle2Command())
     .onFalse(wrist.stopMotorsCommand());
 
     driveStick.rightBumper()
