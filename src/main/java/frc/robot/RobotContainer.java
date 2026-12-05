@@ -27,9 +27,13 @@ public class RobotContainer {
   private SendableChooser<Command> chooser = new SendableChooser<>();
   private final SwerveRequest.FieldCentric csdRequest = new SwerveRequest.FieldCentric().withDeadband(0.1);
 
-  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("Swerve/Max Translation Proportion",
-      0.94);
+  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("Swerve/Max Translation Proportion", 0.94);
   private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("Swerve/Max Rotation Proportion", 0.87);
+  private SmartDashboardNumber translationSlowRatio = new SmartDashboardNumber("Swerve/Max Translation Proportion", 0.5);
+  private SmartDashboardNumber rotationSlowRatio = new SmartDashboardNumber("Swerve/Max Rotation Proportion", 0.5);
+
+  private double activeRotationSlow = 1;
+  private double activeTranslationSlow = 1;
 
   private WristState currentWristState;
 
@@ -114,12 +118,12 @@ public class RobotContainer {
 
     wristStick.y()
         .onTrue(Commands.runOnce(() -> {
-          maxTranslationProportion.putNumber(0.5);
-          maxRotationProportion.putNumber(0.3);
+          activeRotationSlow = rotationSlowRatio.getNumber();
+          activeTranslationSlow = translationSlowRatio.getNumber();
         }))
         .onFalse(Commands.runOnce(() -> {
-          maxTranslationProportion.putNumber(0.94);
-          maxRotationProportion.putNumber(0.87);
+          activeRotationSlow = 1;
+          activeTranslationSlow = 1;
         }));
 
     wristStick.leftBumper()
@@ -137,8 +141,8 @@ public class RobotContainer {
 
     csd.setDefaultCommand(
         csd.applyRequest(() -> csdRequest.withVelocityX(-driveStick.getLeftY() * maxTranslationProportion.getNumber())
-            .withVelocityY(-driveStick.getLeftX() * maxTranslationProportion.getNumber())
-            .withRotationalRate(-driveStick.getRightX() * maxRotationProportion.getNumber())));
+            .withVelocityY(-driveStick.getLeftX() * maxTranslationProportion.getNumber() * activeTranslationSlow)
+            .withRotationalRate(-driveStick.getRightX() * maxRotationProportion.getNumber() * activeRotationSlow)));
 
     driveStick.rightTrigger(0.85)
         .onTrue(this.currentWristState.getEndEffectorCommand())
