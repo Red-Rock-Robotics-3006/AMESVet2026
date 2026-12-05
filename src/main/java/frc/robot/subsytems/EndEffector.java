@@ -5,6 +5,7 @@ import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.controls.CoastOut;
+import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -24,7 +25,7 @@ public class EndEffector extends SubsystemBase {
     private RedRockTalon motorLeft = new RedRockTalon(12, "End Effector/End Effector Left Motor");
 
     private SmartDashboardNumber intakeNormalSpeed = new SmartDashboardNumber("End Effector/Normal Intake Speed", -0.1);
-    private SmartDashboardNumber outakeL1Speed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 10);
+    private SmartDashboardNumber outakeL1Speed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 0.1);
     private SmartDashboardNumber outakeL2Speed = new SmartDashboardNumber("End Effector/Outake L2 Speed", 5);
     private SmartDashboardNumber outakeL3Speed = new SmartDashboardNumber("End Effector/Outake L3 Speed", 5);
 //TODO add more seperate speeds if needed.
@@ -64,7 +65,7 @@ public class EndEffector extends SubsystemBase {
     }
 
     private void setIntakeNormal() {
-        motorRight.setMotionMagicVelocity(intakeNormalSpeed.getNumber());
+        motorRight.motor.setControl(new DutyCycleOut(intakeNormalSpeed.getNumber()));
     }
 
     private void stopMotors() {
@@ -72,15 +73,15 @@ public class EndEffector extends SubsystemBase {
     }
 
     private void setL1Outake() {
-        motorRight.setMotionMagicVelocity(outakeL1Speed.getNumber());
+        motorRight.motor.setControl(new DutyCycleOut(outakeL1Speed.getNumber()));
     }
 
     private void setL2Outake() {
-        motorRight.setMotionMagicVelocity(outakeL2Speed.getNumber());
+        motorRight.motor.setControl(new DutyCycleOut(outakeL2Speed.getNumber()));
     }
 
     private void setL3Outake() {
-        motorRight.setMotionMagicVelocity(outakeL3Speed.getNumber());
+        motorRight.motor.setControl(new DutyCycleOut(outakeL3Speed.getNumber()));
     }
 
     //#region Commands

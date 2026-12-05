@@ -77,30 +77,46 @@ public class RobotContainer {
   private void configureBindings() {
     ////#region -- Wrist Stick Bindings --
     wristStick.povLeft()
-      .onTrue(WristState.L1.getAngleSetCommand());
+      .onTrue(Commands.sequence(WristState.L1.getAngleSetCommand(), Commands.runOnce(() -> {
+        this.currentWristState = WristState.L1;
+      })));
 
     wristStick.povUp()
-      .onTrue(WristState.L2.getAngleSetCommand());
+      .onTrue(Commands.sequence(WristState.L2.getAngleSetCommand(), Commands.runOnce(() -> {
+        this.currentWristState = WristState.L2;
+      })));
 
     wristStick.povRight()
-      .onTrue(WristState.L3.getAngleSetCommand());
-
-    wristStick.a()
-      .onTrue(WristState.DOCK.getAngleSetCommand());
+      .onTrue(Commands.sequence(WristState.L3.getAngleSetCommand(), Commands.runOnce(() -> {
+        this.currentWristState = WristState.L3;
+      })));
 
     wristStick.b()
-      .onTrue(WristState.SHELF.getAngleSetCommand());
+      .onTrue(Commands.sequence(WristState.SHELF.getAngleSetCommand(), Commands.runOnce(() -> {
+        this.currentWristState = WristState.SHELF;
+      })));
 
     wristStick.x()
-      .onTrue(WristState.INTAKESHELL.getAngleSetCommand());
+      .onTrue(Commands.sequence(WristState.INTAKESHELL.getAngleSetCommand(), Commands.runOnce(() -> {
+        this.currentWristState = WristState.INTAKESHELL; 
+      })));
 
     wristStick.y()
-      .onTrue(WristState.INTAKECELL.getAngleSetCommand());
+      .onTrue(Commands.sequence(WristState.INTAKECELL.getAngleSetCommand(), Commands.runOnce(() -> {
+        this.currentWristState = WristState.INTAKECELL;
+      })));
 
     wristStick.rightStick()
-      .onTrue(WristState.STOW.getAngleSetCommand());//#endregion
+      .onTrue(Commands.sequence(WristState.STOW.getAngleSetCommand(), Commands.runOnce(() -> {
+        this.currentWristState = WristState.STOW;
+      })))
+    .onFalse(wrist.stopMotorsCommand());//#endregion
 
     driveStick.rightTrigger(0.85)
+      .onTrue(currentWristState.getEndEffectorCommand())
+      .onFalse(endEffector.stopEndEffectorCommand());
+
+    driveStick.leftTrigger(0.85)
       .onTrue(currentWristState.getEndEffectorCommand())
       .onFalse(endEffector.stopEndEffectorCommand());
 

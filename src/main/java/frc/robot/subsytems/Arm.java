@@ -1,17 +1,12 @@
 package frc.robot.subsytems;
 
-import java.util.Set;
-
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
-import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.NeutralOut;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
-import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.wpilibj2.command.Command;
@@ -31,16 +26,16 @@ public class Arm extends SubsystemBase {
 
     private SmartDashboardNumber currentThreshold = new SmartDashboardNumber("End Effector/Current Threshold", 50);
     private SmartDashboardNumber normalSpeed = new SmartDashboardNumber("Arm/Reset/Normal Speed", -0.1);
-    private SmartDashboardNumber stoperSpeed = new SmartDashboardNumber("Arm/Angles/Stoper Speed", 0.07);
+    // private SmartDashboardNumber stoperSpeed = new SmartDashboardNumber("Arm/Angles/Stoper Speed", 0.07);
 
     @SuppressWarnings(value = { "unused" })
     private SmartDashboardNumber stowAngle = new SmartDashboardNumber("Arm/Angles/Stow Angle", 0);
 
-    private SmartDashboardNumber nestedAngleWaitTime = new SmartDashboardNumber("Arm/Angles/Outake Angles/nested wait time", 0.75);
-    private SmartDashboardNumber nestedAngleSpeed = new SmartDashboardNumber("Arm/Angles/Outake Angles/nested speed", 0.1);
+    // private SmartDashboardNumber nestedAngleWaitTime = new SmartDashboardNumber("Arm/Angles/Outake Angles/nested wait time", 0.75);
+    // private SmartDashboardNumber nestedAngleSpeed = new SmartDashboardNumber("Arm/Angles/Outake Angles/nested speed", 0.1);
 
-    private SmartDashboardNumber intakeShellAngle = new SmartDashboardNumber("Arm/Angles/Intake Angles/ Shell Angle", 10);
-    private SmartDashboardNumber intakeCellAngle = new SmartDashboardNumber("Arm/Angles/Intake Angles/ Cell Angle", 20);
+    // private SmartDashboardNumber intakeShellAngle = new SmartDashboardNumber("Arm/Angles/Intake Angles/ Shell Angle", 10);
+    // private SmartDashboardNumber intakeCellAngle = new SmartDashboardNumber("Arm/Angles/Intake Angles/ Cell Angle", 20);
 
     private SmartDashboardNumber outakeNestedAngle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ Nested Angle", 30);
     private SmartDashboardNumber outakeDockAngle = new SmartDashboardNumber("Arm/Angles/Outake Angles/ Dock Angle", 40);
@@ -63,10 +58,10 @@ public class Arm extends SubsystemBase {
                         .withKA(0)
                         .withKS(0)
                         .withKV(0)
-                        .withKP(2)
+                        .withKP(2.7)
                         .withKI(0)
-                        .withKD(0)
-                        .withKG(0)
+                        .withKD(0.1)
+                        .withKG(0.22)
                         .withGravityType(GravityTypeValue.Arm_Cosine))
         .withMotionMagicConfigs(
                 new MotionMagicConfigs()
@@ -94,10 +89,10 @@ public class Arm extends SubsystemBase {
                         .withKA(0)
                         .withKS(0)
                         .withKV(0)
-                        .withKP(2)
+                        .withKP(2.7)
                         .withKI(0)
-                        .withKD(0)
-                        .withKG(0)
+                        .withKD(0.1)
+                        .withKG(0.22)
                         .withGravityType(GravityTypeValue.Arm_Cosine))
         .withMotionMagicConfigs(
                 new MotionMagicConfigs()
@@ -133,11 +128,17 @@ public class Arm extends SubsystemBase {
 
     //#region  ----Commands as FAT as Your MOM----
     public Command intakeCellAngleCommand() {
-        return Commands.runOnce(() -> setPosition(intakeCellAngle.getNumber()), this);
+        return Commands.runOnce(() -> {
+            this.armLeft.setMotionMagicPosition(4.156494);
+            this.armRight.setMotionMagicPosition(1.726074);
+        }, this);
     }
     
     public Command intakeShellAngleCommand() {
-        return Commands.runOnce(() -> setPosition(intakeShellAngle.getNumber()), this);
+        return Commands.runOnce(() -> {
+            this.armLeft.setMotionMagicPosition(5.017822);
+            this.armRight.setMotionMagicPosition(2.08308);
+        }, this);
     }
 
     public Command outakeCellAngleCommand() {
@@ -168,14 +169,14 @@ public class Arm extends SubsystemBase {
         //         this.armRight.motor.setControl(new DutyCycleOut(nestedAngleSpeed.getNumber()));
         //     }, this));
         return Commands.runOnce(() -> {
-            this.armLeft.setMotionMagicPosition(3.031);
-            this.armRight.setMotionMagicPosition(1.229);
+            this.armLeft.setMotionMagicPosition(0.781494);
+            this.armRight.setMotionMagicPosition(0.238037);
         }, this);
     }
     public Command testAngle2Command() {
         return Commands.runOnce(() -> {
-            this.armLeft.setMotionMagicPosition(0.3786);
-            this.armRight.setMotionMagicPosition(0.0146);
+            this.armLeft.setMotionMagicPosition(3.031);
+            this.armRight.setMotionMagicPosition(1.229);
         }, this);
     }
     public Command outakeStopCommand() {
