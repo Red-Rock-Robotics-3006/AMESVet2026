@@ -10,6 +10,7 @@ package frc.robot;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -38,21 +39,24 @@ public class RobotContainer {
   private WristState currentWristState;
 
   private enum WristState {
-    STOW(wrist.stowAngleCommand(), endEffector.stopEndEffectorCommand()),
+    STOW(wrist.stowAngleCommand(), endEffector.stopEndEffectorCommand(), "Stow"),
     // DOCK(wrist.outakeShellCommand(), endEffector.outakeL1Command()),
-    SHELF(wrist.outakeNestedCommand(), endEffector.outakeShelfCommand()),
-    L1(wrist.outakeL1AngleCommand(), endEffector.outakeL1Command()),
-    L2(wrist.outakeL2AngleCommand(), endEffector.outakeL2Command()),
-    L3(wrist.outakeL3AngleCommand(), endEffector.outakeL3Command()),
-    INTAKESHELL(wrist.intakeShellCommand(), endEffector.intakeCommand()),
-    INTAKECELL(wrist.intakeCellCommand(), endEffector.intakeCommand());
+    SHELF(wrist.outakeNestedCommand(), endEffector.outakeShelfCommand(), "Shelf"),
+    L1(wrist.outakeL1AngleCommand(), endEffector.outakeL1Command(), "Level One"),
+    L2(wrist.outakeL2AngleCommand(), endEffector.outakeL2Command(), "Level Two"),
+    L3(wrist.outakeL3AngleCommand(), endEffector.outakeL3Command(), "Level Three"),
+    INTAKESHELL(wrist.intakeShellCommand(), endEffector.intakeCommand(), "Intake Shell"),
+    INTAKECELL(wrist.intakeCellCommand(), endEffector.intakeCommand(), "Intake Cell");
 
     private Command wristPosCommand;
     private Command endEffectorCommand;
 
-    WristState(Command wristPositionCommand, Command endEffectorSpeedCommand) {
+    private String posName;
+
+    WristState(Command wristPositionCommand, Command endEffectorSpeedCommand, String name) {
       this.wristPosCommand = wristPositionCommand;
       this.endEffectorCommand = endEffectorSpeedCommand;
+      this.posName = name;
     }
 
     public Command getAngleSetCommand() {
@@ -61,6 +65,10 @@ public class RobotContainer {
 
     public Command getEndEffectorCommand() {
       return this.endEffectorCommand;
+    }
+
+    public String getName() {
+      return this.posName;
     }
   }
 
@@ -84,36 +92,43 @@ public class RobotContainer {
     wristStick.povLeft()
         .onTrue(Commands.sequence(WristState.L1.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.L1;
+          SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.povUp()
         .onTrue(Commands.sequence(WristState.L2.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.L2;
+          SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.povRight()
         .onTrue(Commands.sequence(WristState.L3.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.L3;
+          SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.b()
         .onTrue(Commands.sequence(WristState.SHELF.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.SHELF;
+          SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.rightBumper()
         .onTrue(Commands.sequence(WristState.INTAKESHELL.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.INTAKESHELL;
+          SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.leftBumper()
         .onTrue(Commands.sequence(WristState.INTAKECELL.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.INTAKECELL;
+          SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.a()
         .onTrue(Commands.sequence(WristState.STOW.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.STOW;
+          SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.y()
