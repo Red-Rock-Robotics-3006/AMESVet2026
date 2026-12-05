@@ -26,9 +26,8 @@ public class EndEffector extends SubsystemBase {
 
     private SmartDashboardNumber intakeNormalSpeed = new SmartDashboardNumber("End Effector/Normal Intake Speed", -0.1);
     private SmartDashboardNumber outakeShelfSpeed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 0.1);
-    private SmartDashboardNumber outakeL1Speed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 0.1);
     private SmartDashboardNumber outakeL2Speed = new SmartDashboardNumber("End Effector/Outake L2 Speed", 5);
-    private SmartDashboardNumber outakeL3Speed = new SmartDashboardNumber("End Effector/Outake L3 Speed", 10);
+    private SmartDashboardNumber outakeL3Speed = new SmartDashboardNumber("End Effector/Outake L3 Speed", 0.4);
     
     private SmartDashboardNumber currentThreshold = new SmartDashboardNumber("End Effector/Current Threshold", 50);
 
@@ -74,7 +73,7 @@ public class EndEffector extends SubsystemBase {
     }
 
     private void setL1Outake() {
-        motorRight.motor.setControl(new DutyCycleOut(outakeL1Speed.getNumber()));
+        motorRight.motor.setControl(new DutyCycleOut(outakeShelfSpeed.getNumber()));
     }
 
     private void setL2Outake() {
@@ -111,7 +110,7 @@ public class EndEffector extends SubsystemBase {
     }
 
     public Command outakeL3Command() {
-        return Commands.runOnce(() -> setL3Outake(), this);
+        return Commands.runOnce(() -> this.setL3Outake(), this);
     }
 
     public Command stopEndEffectorCommand() {

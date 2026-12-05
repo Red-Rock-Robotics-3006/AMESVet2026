@@ -207,22 +207,22 @@ public class Arm extends SubsystemBase {
 
     public Command outakeL1AngleCommand() {
         return Commands.runOnce(() -> {
-            this.armLeft.setMotionMagicPosition(0.781494);
-            this.armRight.setMotionMagicPosition(0.238037);
+            this.armLeft.setMotionMagicPosition(0.759033);
+            this.armRight.setMotionMagicPosition(0.19043);
         }, this);
     }
 
     public Command outakeL2AngleCommand() {
         return Commands.runOnce(() -> {
-            this.armLeft.setMotionMagicPosition(0.781494);
-            this.armRight.setMotionMagicPosition(0.238037);
+            this.armLeft.setMotionMagicPosition(1.438477);
+            this.armRight.setMotionMagicPosition(0.493896);
         }, this);
     }
 
     public Command outakeL3AngleCommand() {
         return Commands.runOnce(() -> {
-            this.armLeft.setMotionMagicPosition(0.781494);
-            this.armRight.setMotionMagicPosition(0.238037);
+            this.armLeft.setMotionMagicPosition(2.227297);
+            this.armRight.setMotionMagicPosition(0.842529);
         }, this);
     }
 

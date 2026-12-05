@@ -90,43 +90,43 @@ public class RobotContainer {
   private void configureBindings() {
     // #region -- Wrist Stick Bindings --
     wristStick.povLeft()
-        .onTrue(Commands.sequence(WristState.L1.getAngleSetCommand(), Commands.runOnce(() -> {
+        .whileTrue(Commands.sequence(WristState.L1.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.L1;
           SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.povUp()
-        .onTrue(Commands.sequence(WristState.L2.getAngleSetCommand(), Commands.runOnce(() -> {
+        .whileTrue(Commands.sequence(WristState.L2.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.L2;
           SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.povRight()
-        .onTrue(Commands.sequence(WristState.L3.getAngleSetCommand(), Commands.runOnce(() -> {
+        .whileTrue(Commands.sequence(WristState.L3.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.L3;
           SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.b()
-        .onTrue(Commands.sequence(WristState.SHELF.getAngleSetCommand(), Commands.runOnce(() -> {
+        .whileTrue(Commands.sequence(WristState.SHELF.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.SHELF;
           SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.rightBumper()
-        .onTrue(Commands.sequence(WristState.INTAKESHELL.getAngleSetCommand(), Commands.runOnce(() -> {
+        .whileTrue(Commands.sequence(WristState.INTAKESHELL.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.INTAKESHELL;
           SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.leftBumper()
-        .onTrue(Commands.sequence(WristState.INTAKECELL.getAngleSetCommand(), Commands.runOnce(() -> {
+        .whileTrue(Commands.sequence(WristState.INTAKECELL.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.INTAKECELL;
           SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
 
     wristStick.a()
-        .onTrue(Commands.sequence(WristState.STOW.getAngleSetCommand(), Commands.runOnce(() -> {
+        .whileTrue(Commands.sequence(WristState.STOW.getAngleSetCommand(), Commands.runOnce(() -> {
           this.currentWristState = WristState.STOW;
           SmartDashboard.putString("Current Position", currentWristState.getName());
         })));
@@ -142,16 +142,16 @@ public class RobotContainer {
         }));
 
     // wristStick.leftBumper()
-    //     .onTrue(wrist.outakeNestedCommand())
+    //     .whileTrue(wrist.outakeNestedCommand())
     //     .onFalse(wrist.stopMotorsCommand());
 
     // wristStick.povDown()
-    //     .onTrue(wrist.testAngle2Command())
+    //     .whileTrue(wrist.testAngle2Command())
     //     .onFalse(wrist.stopMotorsCommand());
     // #endregion
 
     // driveStick.rightBumper()
-    // .onTrue(wrist.outakeStopCommand())
+    // .whileTrue(wrist.outakeStopCommand())
     // .onFalse(wrist.stopMotorsCommand());
 
     csd.setDefaultCommand(
@@ -159,13 +159,17 @@ public class RobotContainer {
             .withVelocityY(-driveStick.getLeftX() * maxTranslationProportion.getNumber() * activeTranslationSlow)
             .withRotationalRate(-driveStick.getRightX() * maxRotationProportion.getNumber() * activeRotationSlow)));
 
-    driveStick.rightTrigger(0.85)
-        .onTrue(this.currentWristState.getEndEffectorCommand())
-        .onFalse(endEffector.stopEndEffectorCommand());
+    driveStick.rightBumper()
+        .whileTrue(endEffector.outakeShelfCommand())
+        .whileFalse(endEffector.stopEndEffectorCommand());
 
-    driveStick.leftTrigger(0.85)
-        .onTrue(endEffector.intakeCommand())
-        .onFalse(endEffector.stopEndEffectorCommand());
+    driveStick.rightTrigger(0.25)
+        .whileTrue(endEffector.outakeShelfCommand())
+        .whileFalse(endEffector.stopEndEffectorCommand());
+
+    driveStick.leftTrigger(0.25)
+        .whileTrue(endEffector.intakeCommand())
+        .whileFalse(endEffector.stopEndEffectorCommand());
   }
 
   public Command getAutonomousCommand() {
