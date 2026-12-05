@@ -21,47 +21,48 @@ import frc.robot.redrocklib.wrappers.RedRockTalon;
 public class EndEffector extends SubsystemBase {
     private static EndEffector instance = null;
 
-    private RedRockTalon motorRight = new RedRockTalon(53, "End Effector/End Effector Right Motor"); //TODO
-    private RedRockTalon motorLeft = new RedRockTalon(12, "End Effector/End Effector Left Motor");
+    private RedRockTalon motorRight = new RedRockTalon(53, "End Effector/End Effector Right Motor(Main)");
+    private RedRockTalon motorLeft = new RedRockTalon(12, "End Effector/End Effector Left Motor(follower)");
 
     private SmartDashboardNumber intakeNormalSpeed = new SmartDashboardNumber("End Effector/Normal Intake Speed", -0.1);
+    private SmartDashboardNumber outakeShelfSpeed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 0.1);
     private SmartDashboardNumber outakeL1Speed = new SmartDashboardNumber("End Effector/Outake L1 Speed", 0.1);
     private SmartDashboardNumber outakeL2Speed = new SmartDashboardNumber("End Effector/Outake L2 Speed", 5);
-    private SmartDashboardNumber outakeL3Speed = new SmartDashboardNumber("End Effector/Outake L3 Speed", 5);
-//TODO add more seperate speeds if needed.
+    private SmartDashboardNumber outakeL3Speed = new SmartDashboardNumber("End Effector/Outake L3 Speed", 10);
+    
     private SmartDashboardNumber currentThreshold = new SmartDashboardNumber("End Effector/Current Threshold", 50);
 
     EndEffector() {
         super();
 
         this.motorRight.withMotorOutputConfigs(
-        new MotorOutputConfigs()
-                .withInverted(InvertedValue.Clockwise_Positive)
-                .withPeakForwardDutyCycle(1d)
-                .withPeakReverseDutyCycle(-1d)
-                .withNeutralMode(NeutralModeValue.Coast))
-        .withSlot0Configs(
-                new Slot0Configs()
-                        .withKA(0)
-                        .withKS(0)
-                        .withKV(0)
-                        .withKP(0)
-                        .withKI(0)
-                        .withKD(0))
-        .withMotionMagicConfigs(
-                new MotionMagicConfigs()
-                        .withMotionMagicAcceleration(850)
-                        .withMotionMagicCruiseVelocity(150)
-                        .withMotionMagicJerk(10000000))
-        .withSpikeThreshold(17)
-        .withCurrentLimitConfigs(
-                new CurrentLimitsConfigs()
-                        .withSupplyCurrentLimit(45)
-                        .withSupplyCurrentLimitEnable(true)
-                        .withStatorCurrentLimit(60)
-                        .withStatorCurrentLimitEnable(true))
-        .withTuningEnabled(false)
-        .withFollowerMotor(motorLeft.motor, MotorAlignmentValue.Opposed); //TODO
+                new MotorOutputConfigs()
+                        .withInverted(InvertedValue.Clockwise_Positive)
+                        .withPeakForwardDutyCycle(1d)
+                        .withPeakReverseDutyCycle(-1d)
+                        .withNeutralMode(NeutralModeValue.Coast))
+                .withSlot0Configs(
+                        new Slot0Configs()
+                                .withKA(0)
+                                .withKS(0)
+                                .withKV(0)
+                                .withKP(0)
+                                .withKI(0)
+                                .withKD(0))
+                .withMotionMagicConfigs(
+                        new MotionMagicConfigs()
+                                .withMotionMagicAcceleration(850)
+                                .withMotionMagicCruiseVelocity(150)
+                                .withMotionMagicJerk(10000000))
+                .withSpikeThreshold(17)
+                .withCurrentLimitConfigs(
+                        new CurrentLimitsConfigs()
+                                .withSupplyCurrentLimit(45)
+                                .withSupplyCurrentLimitEnable(true)
+                                .withStatorCurrentLimit(60)
+                                .withStatorCurrentLimitEnable(true))
+                .withTuningEnabled(false)
+                .withFollowerMotor(motorLeft.motor, MotorAlignmentValue.Aligned);
     }
 
     private void setIntakeNormal() {
@@ -84,17 +85,21 @@ public class EndEffector extends SubsystemBase {
         motorRight.motor.setControl(new DutyCycleOut(outakeL3Speed.getNumber()));
     }
 
-    //#region Commands
-    public Command intakeCommand(){
+    private void setShelfOutake() {
+        motorRight.motor.setControl(new DutyCycleOut(outakeShelfSpeed.getNumber()));
+    }
+
+    // #region Commands
+    public Command intakeCommand() {
         return new FunctionalCommand(
-                () -> setIntakeNormal(), 
-                () -> {}, 
-                (interrupted) -> stopMotors(), 
+                () -> setIntakeNormal(),
                 () -> {
-                        return motorRight.motor.getSupplyCurrent().getValueAsDouble() > currentThreshold.getNumber();
                 },
-                this
-        );
+                (interrupted) -> stopMotors(),
+                () -> {
+                    return motorRight.motor.getSupplyCurrent().getValueAsDouble() > currentThreshold.getNumber();
+                },
+                this);
     }
 
     public Command outakeL1Command() {
@@ -112,7 +117,11 @@ public class EndEffector extends SubsystemBase {
     public Command stopEndEffectorCommand() {
         return Commands.runOnce(() -> stopMotors(), this);
     }
-    //#endregion
+
+    public Command outakeShelfCommand() {
+        return Commands.runOnce(() -> setShelfOutake(), this);
+    }
+    // #endregion
 
     public static EndEffector getInstance() {
         if (instance == null) {

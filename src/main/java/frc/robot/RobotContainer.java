@@ -27,20 +27,21 @@ public class RobotContainer {
   private SendableChooser<Command> chooser = new SendableChooser<>();
   private final SwerveRequest.FieldCentric csdRequest = new SwerveRequest.FieldCentric().withDeadband(0.1);
 
-  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("Swerve/Max Translation Proportion", 0.87);
+  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("Swerve/Max Translation Proportion",
+      0.94);
   private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("Swerve/Max Rotation Proportion", 0.87);
 
   private WristState currentWristState;
 
   private enum WristState {
     STOW(wrist.stowAngleCommand(), endEffector.stopEndEffectorCommand()),
-    DOCK(wrist.outakeShellAngleCommand(), endEffector.outakeL1Command()),
-    SHELF(wrist.outakeNestedAngleCommand(), endEffector.outakeL1Command()),
+    // DOCK(wrist.outakeShellCommand(), endEffector.outakeL1Command()),
+    SHELF(wrist.outakeNestedCommand(), endEffector.outakeShelfCommand()),
     L1(wrist.outakeL1AngleCommand(), endEffector.outakeL1Command()),
     L2(wrist.outakeL2AngleCommand(), endEffector.outakeL2Command()),
     L3(wrist.outakeL3AngleCommand(), endEffector.outakeL3Command()),
-    INTAKESHELL(wrist.intakeShellAngleCommand(), endEffector.intakeCommand()),
-    INTAKECELL(wrist.intakeCellAngleCommand(), endEffector.intakeCommand());
+    INTAKESHELL(wrist.intakeShellCommand(), endEffector.intakeCommand()),
+    INTAKECELL(wrist.intakeCellCommand(), endEffector.intakeCommand());
 
     private Command wristPosCommand;
     private Command endEffectorCommand;
@@ -60,10 +61,10 @@ public class RobotContainer {
   }
 
   private CommandXboxController driveStick = new CommandXboxController(0);
-  private CommandXboxController wristStick = new CommandXboxController(0);
+  private CommandXboxController wristStick = new CommandXboxController(1);
 
   public RobotContainer() {
-    currentWristState = WristState.L1;
+    currentWristState = WristState.STOW;
     configureAutoChooser();
     configureBindings();
   }
@@ -75,76 +76,77 @@ public class RobotContainer {
   }
 
   private void configureBindings() {
-    ////#region -- Wrist Stick Bindings --
+    // #region -- Wrist Stick Bindings --
     wristStick.povLeft()
-      .onTrue(Commands.sequence(WristState.L1.getAngleSetCommand(), Commands.runOnce(() -> {
-        this.currentWristState = WristState.L1;
-      })));
+        .onTrue(Commands.sequence(WristState.L1.getAngleSetCommand(), Commands.runOnce(() -> {
+          this.currentWristState = WristState.L1;
+        })));
 
     wristStick.povUp()
-      .onTrue(Commands.sequence(WristState.L2.getAngleSetCommand(), Commands.runOnce(() -> {
-        this.currentWristState = WristState.L2;
-      })));
+        .onTrue(Commands.sequence(WristState.L2.getAngleSetCommand(), Commands.runOnce(() -> {
+          this.currentWristState = WristState.L2;
+        })));
 
     wristStick.povRight()
-      .onTrue(Commands.sequence(WristState.L3.getAngleSetCommand(), Commands.runOnce(() -> {
-        this.currentWristState = WristState.L3;
-      })));
+        .onTrue(Commands.sequence(WristState.L3.getAngleSetCommand(), Commands.runOnce(() -> {
+          this.currentWristState = WristState.L3;
+        })));
 
     wristStick.b()
-      .onTrue(Commands.sequence(WristState.SHELF.getAngleSetCommand(), Commands.runOnce(() -> {
-        this.currentWristState = WristState.SHELF;
-      })));
+        .onTrue(Commands.sequence(WristState.SHELF.getAngleSetCommand(), Commands.runOnce(() -> {
+          this.currentWristState = WristState.SHELF;
+        })));
 
-    wristStick.x()
-      .onTrue(Commands.sequence(WristState.INTAKESHELL.getAngleSetCommand(), Commands.runOnce(() -> {
-        this.currentWristState = WristState.INTAKESHELL; 
-      })));
+    wristStick.rightBumper()
+        .onTrue(Commands.sequence(WristState.INTAKESHELL.getAngleSetCommand(), Commands.runOnce(() -> {
+          this.currentWristState = WristState.INTAKESHELL;
+        })));
 
-    wristStick.y()
-      .onTrue(Commands.sequence(WristState.INTAKECELL.getAngleSetCommand(), Commands.runOnce(() -> {
-        this.currentWristState = WristState.INTAKECELL;
-      })));
-
-    wristStick.rightStick()
-      .onTrue(Commands.sequence(WristState.STOW.getAngleSetCommand(), Commands.runOnce(() -> {
-        this.currentWristState = WristState.STOW;
-      })))
-    .onFalse(wrist.stopMotorsCommand());//#endregion
-
-    driveStick.rightTrigger(0.85)
-      .onTrue(currentWristState.getEndEffectorCommand())
-      .onFalse(endEffector.stopEndEffectorCommand());
-
-    driveStick.leftTrigger(0.85)
-      .onTrue(currentWristState.getEndEffectorCommand())
-      .onFalse(endEffector.stopEndEffectorCommand());
-
-    csd.setDefaultCommand(csd.applyRequest(() -> csdRequest.withVelocityX(-driveStick.getLeftY()*maxTranslationProportion.getNumber())
-    													   .withVelocityY(-driveStick.getLeftX()*maxTranslationProportion.getNumber())
-														   .withRotationalRate(-driveStick.getRightX()*maxRotationProportion.getNumber())));
+    wristStick.leftBumper()
+        .onTrue(Commands.sequence(WristState.INTAKECELL.getAngleSetCommand(), Commands.runOnce(() -> {
+          this.currentWristState = WristState.INTAKECELL;
+        })));
 
     wristStick.a()
-      .onTrue(Commands.runOnce(() -> {
-        maxTranslationProportion.putNumber(0.5);
-        maxRotationProportion.putNumber(0.3);
-      }))
-      .onFalse(Commands.runOnce(() -> {
-        maxTranslationProportion.putNumber(0.85);
-        maxRotationProportion.putNumber(0.85);
-      }));
-    
-    driveStick.leftBumper()
-    .onTrue(wrist.outakeNestedAngleCommand())
-    .onFalse(wrist.stopMotorsCommand());
+        .onTrue(Commands.sequence(WristState.STOW.getAngleSetCommand(), Commands.runOnce(() -> {
+          this.currentWristState = WristState.STOW;
+        })));
 
-    driveStick.povDown()
-    .onTrue(wrist.testAngle2Command())
-    .onFalse(wrist.stopMotorsCommand());
+    wristStick.y()
+        .onTrue(Commands.runOnce(() -> {
+          maxTranslationProportion.putNumber(0.5);
+          maxRotationProportion.putNumber(0.3);
+        }))
+        .onFalse(Commands.runOnce(() -> {
+          maxTranslationProportion.putNumber(0.94);
+          maxRotationProportion.putNumber(0.87);
+        }));
 
-    driveStick.rightBumper()
-    .onTrue(wrist.outakeStopCommand())
-    .onFalse(wrist.stopMotorsCommand());
+    wristStick.leftBumper()
+        .onTrue(wrist.outakeNestedCommand())
+        .onFalse(wrist.stopMotorsCommand());
+
+    wristStick.povDown()
+        .onTrue(wrist.testAngle2Command())
+        .onFalse(wrist.stopMotorsCommand());
+    // #endregion
+
+    // driveStick.rightBumper()
+    // .onTrue(wrist.outakeStopCommand())
+    // .onFalse(wrist.stopMotorsCommand());
+
+    csd.setDefaultCommand(
+        csd.applyRequest(() -> csdRequest.withVelocityX(-driveStick.getLeftY() * maxTranslationProportion.getNumber())
+            .withVelocityY(-driveStick.getLeftX() * maxTranslationProportion.getNumber())
+            .withRotationalRate(-driveStick.getRightX() * maxRotationProportion.getNumber())));
+
+    driveStick.rightTrigger(0.85)
+        .onTrue(this.currentWristState.getEndEffectorCommand())
+        .onFalse(endEffector.stopEndEffectorCommand());
+
+    driveStick.leftTrigger(0.85)
+        .onTrue(endEffector.intakeCommand())
+        .onFalse(endEffector.stopEndEffectorCommand());
   }
 
   public Command getAutonomousCommand() {
