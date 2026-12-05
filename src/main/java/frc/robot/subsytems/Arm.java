@@ -236,6 +236,7 @@ public class Arm extends SubsystemBase {
                 this.armLeft.setMotionMagicPosition(0.781494);
                 this.armRight.setMotionMagicPosition(0.238037);
             }, this),
+            Commands.waitSeconds(1.2),
             stopMotorsCommand());
         // return Commands.runOnce(() -> {
         // this.armLeft.setMotionMagicPosition(0.621582);

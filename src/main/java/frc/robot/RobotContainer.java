@@ -28,10 +28,10 @@ public class RobotContainer {
   private SendableChooser<Command> chooser = new SendableChooser<>();
   private final SwerveRequest.FieldCentric csdRequest = new SwerveRequest.FieldCentric().withDeadband(0.1);
 
-  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("Swerve/Max Translation Proportion", 0.94);
-  private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("Swerve/Max Rotation Proportion", 0.87);
-  private SmartDashboardNumber translationSlowRatio = new SmartDashboardNumber("Swerve/Max Translation Proportion", 0.5);
-  private SmartDashboardNumber rotationSlowRatio = new SmartDashboardNumber("Swerve/Max Rotation Proportion", 0.5);
+  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("Swerve/Max Translation Proportion", 3);
+  private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("Swerve/Max Rotation Proportion", 2.6);
+  private SmartDashboardNumber translationSlowRatio = new SmartDashboardNumber("Swerve/Translation Slow Ratio", 0.8);
+  private SmartDashboardNumber rotationSlowRatio = new SmartDashboardNumber("Swerve/Rotation Slow Ratio", 0.6);
 
   private double activeRotationSlow = 1;
   private double activeTranslationSlow = 1;
@@ -141,13 +141,13 @@ public class RobotContainer {
           activeTranslationSlow = 1;
         }));
 
-    wristStick.leftBumper()
-        .onTrue(wrist.outakeNestedCommand())
-        .onFalse(wrist.stopMotorsCommand());
+    // wristStick.leftBumper()
+    //     .onTrue(wrist.outakeNestedCommand())
+    //     .onFalse(wrist.stopMotorsCommand());
 
-    wristStick.povDown()
-        .onTrue(wrist.testAngle2Command())
-        .onFalse(wrist.stopMotorsCommand());
+    // wristStick.povDown()
+    //     .onTrue(wrist.testAngle2Command())
+    //     .onFalse(wrist.stopMotorsCommand());
     // #endregion
 
     // driveStick.rightBumper()
