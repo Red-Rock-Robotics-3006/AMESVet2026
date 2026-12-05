@@ -27,8 +27,8 @@ public class RobotContainer {
   private SendableChooser<Command> chooser = new SendableChooser<>();
   private final SwerveRequest.FieldCentric csdRequest = new SwerveRequest.FieldCentric().withDeadband(0.1);
 
-  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("Swerve/Max Translation Proportion", 0.7);
-  private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("Swerve/Max Rotation Proportion", 0.7);
+  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("Swerve/Max Translation Proportion", 0.87);
+  private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("Swerve/Max Rotation Proportion", 0.87);
 
   private WristState currentWristState;
 
@@ -124,6 +124,16 @@ public class RobotContainer {
     													   .withVelocityY(-driveStick.getLeftX()*maxTranslationProportion.getNumber())
 														   .withRotationalRate(-driveStick.getRightX()*maxRotationProportion.getNumber())));
 
+    wristStick.a()
+      .onTrue(Commands.runOnce(() -> {
+        maxTranslationProportion.putNumber(0.5);
+        maxRotationProportion.putNumber(0.3);
+      }))
+      .onFalse(Commands.runOnce(() -> {
+        maxTranslationProportion.putNumber(0.85);
+        maxRotationProportion.putNumber(0.85);
+      }));
+    
     driveStick.leftBumper()
     .onTrue(wrist.outakeNestedAngleCommand())
     .onFalse(wrist.stopMotorsCommand());
